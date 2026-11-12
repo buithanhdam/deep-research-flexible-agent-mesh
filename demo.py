@@ -86,7 +86,7 @@ def demo_examples():
             }
         },
         {
-            "input": "How do I integrate n8n with external APIs?",
+            "input": "How do I integrate Zapier with external APIs?",
             "type": "Research",
             "output": {
                 "status": "completed",
@@ -95,7 +95,7 @@ def demo_examples():
                 "result": {
                     "summary": "Integration summary...",
                     "details": "Step-by-step guide...",
-                    "sources": ["docs.n8n.io"]
+                    "sources": ["docs.zapier.com"]
                 }
             }
         },
@@ -209,26 +209,20 @@ def demo_memory():
     """)
 
 
-def demo_integration():
-    """Show n8n integration."""
-    print("\n🔗 n8n Integration:")
+def demo_headless():
+    """Show headless automation (cron / webhook)."""
+    print("\n🔗 Headless Automation:")
     print("""
-┌──────────────┐
-│ Webhook Call │
-└──────┬───────┘
-       │
-       ▼
 ┌──────────────────────────────────────────┐
-│         n8n Workflow                     │
+│      CLI / Cron / Webhook                │
 │                                          │
-│  1. Webhook Trigger                      │
-│  2. Execute Command Node                 │
-│     └─ python -m src.main --task "..."  │
+│  1. python main.py --task "..."          │
+│  2. Process exits with JSON on stdout    │
 │  3. Extract JSON                         │
 │     └─ Between @@JSON_START@@ markers   │
-│  4. If Decision                          │
-│     ├─ completed → Webhook Response     │
-│     └─ escalated → Notify Admin         │
+│  4. Handle by status                     │
+│     ├─ completed → use results/links    │
+│     └─ awaiting_confirmation → prompt   │
 └──────────────────────────────────────────┘
     """)
 
@@ -294,7 +288,7 @@ def main():
     demo_agents()
     demo_memory()
     demo_prompt_template()
-    demo_integration()
+    demo_headless()
     demo_examples()
     demo_commands()
     
@@ -302,11 +296,11 @@ def main():
     print("🎯 Next Steps:")
     print("=" * 70)
     print("""
-1. Tạo file .env với OPENROUTER_API_KEY
-2. Chạy: python test_system.py
-3. Test: python -m src.main --task "Hello"
-4. Đọc: QUICKSTART.md để biết thêm chi tiết
-5. Tích hợp vào n8n workflow của bạn
+1. Tạo file .env với GEMINI_API_KEY (hoặc LLM_PROVIDER + key tương ứng)
+2. Chạy: python tests/test_system.py
+3. Test: python main.py --task "Hello"
+4. Chạy UI: chainlit run chainlit_app.py
+5. Đọc: README.md để biết thêm chi tiết
     """)
     print("=" * 70)
 

@@ -26,14 +26,14 @@ Read the incoming user message and decide in ONE step:
 - Needs CURRENT/specific information (latest versions, recent news, real-time data)
 - Requests explicit comparisons WITH data ("compare X vs Y with benchmarks")
 - Requests data processing or file analysis
-- Involves system integration (n8n, APIs) with specific setup steps
+- Involves system integration (Zapier, APIs) with specific setup steps
 - Requires building or designing something with code
 - Explicitly asks for web search / research / document creation
 - Asks "how to" do something technical that needs step-by-step verified instructions
 
 ## Key distinction:
-- "What is n8n?" → CHAT (conceptual, answer from knowledge)
-- "How to set up n8n with self-hosted API in 2024?" → TASK (needs current docs)
+- "What is Zapier?" → CHAT (conceptual, answer from knowledge)
+- "How to set up Zapier with self-hosted API in 2024?" → TASK (needs current docs)
 - "What do you know about FastAPI?" → CHAT (general knowledge)
 - "Create a PDF guide about FastAPI best practices" → TASK (deliverable + research)
 

@@ -35,7 +35,7 @@ DEFAULT_SEARCH_QUERIES = [
     "language:python topic:rag",
     "topic:mcp",
     "topic:langchain",
-    "topic:n8n",
+    "topic:workflow-automation",
     "topic:ai-agent",
     "language:python topic:openai",
 ]

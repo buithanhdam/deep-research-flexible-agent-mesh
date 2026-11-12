@@ -32,7 +32,7 @@ Every agent classifies the incoming task before acting:
 |-----|---------|
 | `[RESEARCH]` | Lookup, information gathering |
 | `[TECHNICAL]` | API docs, SDK, version-specific queries |
-| `[INTEGRATION]` | Connecting systems (n8n ↔ APIs, webhooks, etc.) |
+| `[INTEGRATION]` | Connecting systems (Zapier ↔ APIs, webhooks, etc.) |
 | `[BUILD]` | Architecture, code generation |
 | `[DATA]` | Processing, transformation, statistics |
 | `[CHAT]` | Casual conversation — answered directly, not passed on |
@@ -88,7 +88,7 @@ Pass `target_domains` when instantiating `WebSearchTool` to restrict results:
 
 ```python
 # Domain-scoped search
-WebSearchTool(name="n8n_search", target_domains=["n8n.io", "docs.n8n.io", "community.n8n.io"])
+WebSearchTool(name="zapier_search", target_domains=["zapier.com", "docs.zapier.com"])
 
 # Code/library search
 WebSearchTool(name="code_search", target_domains=["github.com", "stackoverflow.com", "pypi.org"])

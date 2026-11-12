@@ -9,7 +9,6 @@ AGENT_NOTIFICATION = "notification"
 AGENT_ARCHITECT = "architect"
 
 # Sub-agent Names
-SUB_AGENT_N8N = "n8n_research"
 SUB_AGENT_CODE = "code_architect"
 
 # Task Types
@@ -35,7 +34,7 @@ DELIVERY_UPLOAD = "upload"              # Yêu cầu rõ upload lên Drive
 WORKFLOW_AWAITING_CONFIRMATION = "awaiting_confirmation"
 WORKFLOW_GENERATING = "generating"
 
-# Output Markers (for n8n parsing)
+# Output Markers (machine-readable output for headless automation / cron parsing)
 JSON_START_MARKER = "@@JSON_START@@"
 JSON_END_MARKER = "@@JSON_END@@"
 
@@ -58,5 +57,4 @@ MAX_SEARCH_RESULTS = 5
 MAX_EXTRACT_LENGTH = 10000  # characters
 
 # Domain Scopes for Tools
-DOMAIN_N8N = ["n8n.io", "docs.n8n.io", "community.n8n.io"]
 DOMAIN_CODE = ["github.com", "stackoverflow.com", "pypi.org", "readthedocs.io"]

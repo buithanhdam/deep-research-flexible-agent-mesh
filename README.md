@@ -264,7 +264,7 @@ User Message
 │ •Upload to Drive        │
 └─────────────────────────┘
             ↓
-      JSON Output → UI / n8n
+      JSON Output → UI / CLI
 ```
 
 ---
@@ -520,37 +520,6 @@ Không cấu hình `GEMINI_API_KEY`? Hệ thống tự bỏ qua tất cả Gemin
   "workflow_id": "uuid",
   "status": "failed",
   "error": "Error description"
-}
-```
-
----
-
-## 🔗 n8n Integration
-
-### Basic Workflow
-
-```
-Webhook Trigger
-    ↓
-Execute Command
-  python main.py --task "{{ $json.message }}" --session-id "{{ $json.user_id }}"
-    ↓
-Parse JSON (between @@JSON_START@@ and @@JSON_END@@)
-    ↓
-If status == "completed"
-    ↓
-Webhook Response (results + Drive links)
-```
-
-> **Note**: Khi chạy qua n8n (headless), cấu hình delivery qua webhook/response theo `proposed_actions` trả về. Khi chạy qua UI, kết quả hiển thị trực tiếp trong chat.
-
-### Parse JSON in n8n
-
-```javascript
-const output = $input.first().json.stdout;
-const match = output.match(/@@JSON_START@@([\s\S]*)@@JSON_END@@/);
-if (match) {
-  return [{json: JSON.parse(match[1])}];
 }
 ```
 

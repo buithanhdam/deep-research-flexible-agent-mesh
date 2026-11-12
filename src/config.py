@@ -37,7 +37,9 @@ class Config:
     POSTGRES_PASSWORD: str = os.environ.get("POSTGRES_PASSWORD", "")
     POSTGRES_DB: str = os.environ.get("POSTGRES_DB", "postgres")
     # Schema riêng cho hệ multi-agent — tránh conflict với các app khác cùng DB
-    POSTGRES_SCHEMA: str = os.environ.get("POSTGRES_SCHEMA", "bingx_agent_mesh")
+    POSTGRES_SCHEMA: str = os.environ.get("POSTGRES_SCHEMA", "agent_mesh")
+    POSTGRES_SSL_MODE: str = os.environ.get("POSTGRES_SSL_MODE", "allow")
+    POSTGRES_CHANNEL_BINDING: str = os.environ.get("POSTGRES_CHANNEL_BINDING", "require")
     
     # Logging
     LOG_LEVEL: str = os.environ.get("LOG_LEVEL", "INFO")

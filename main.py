@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 
 
 def print_json_output(data: Dict[str, Any]) -> None:
-    """Print JSON output with markers for n8n parsing.
+    """Print JSON output with markers for headless/automation parsing.
     
     Args:
         data: Data to output as JSON

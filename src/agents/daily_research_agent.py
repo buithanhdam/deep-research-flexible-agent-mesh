@@ -1,6 +1,6 @@
 """Daily Research Agent - orchestrated daily IT/AI/ML research pipeline.
 
-Replicates the n8n daily research flow:
+Pipeline (cron-friendly, không cần orchestration ngoài):
   1. Gather data from multiple sources (news, arxiv, github, huggingface).
   2. Synthesize a structured Markdown report via LLM.
   3. Upload report file to Google Drive.

@@ -3,8 +3,8 @@
 - Luôn ghi ra FILE (JSON, có rotate theo ngày) — phục vụ tra cứu/audit lâu dài.
 - Console (stderr):
     dev  (APP_ENV=dev)  -> màu, dễ đọc, cho người
-    prod (APP_ENV=prod) -> JSON, cho máy/n8n đọc (giữ đúng thiết kế cũ: stdout luôn
-                            sạch để n8n parse @@JSON_START@@, log debug nằm ở stderr)
+    prod (APP_ENV=prod) -> JSON, cho máy/cron đọc (stdout luôn sạch để parse
+                            @@JSON_START@@ markers, log debug nằm ở stderr)
 - stdout KHÔNG bao giờ bị đụng tới ở đây.
 """
 
