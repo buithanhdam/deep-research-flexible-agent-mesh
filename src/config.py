@@ -93,10 +93,10 @@ class Config:
     GEMINI_API_KEY: str = os.environ.get("GEMINI_API_KEY", "")
     GEMINI_MODEL: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     
-    # Google Drive Configuration
+    # Google Drive Configuration (OAuth2 — tài khoản Google cá nhân)
     GOOGLE_DRIVE_ENABLED: bool = os.environ.get("GOOGLE_DRIVE_ENABLED", "false").lower() == "true"
-    GOOGLE_DRIVE_CREDENTIALS_JSON: Optional[str] = os.environ.get("GOOGLE_DRIVE_CREDENTIALS_JSON")
-    GOOGLE_DRIVE_CREDENTIALS: Optional[str] = os.environ.get("GOOGLE_DRIVE_CREDENTIALS")
+    GOOGLE_DRIVE_OAUTH_CLIENT_JSON: str = os.environ.get("GOOGLE_DRIVE_OAUTH_CLIENT_JSON", "credentials/client_secret.json")
+    GOOGLE_DRIVE_TOKEN_FILE: str = os.environ.get("GOOGLE_DRIVE_TOKEN_FILE", "credentials/token.json")
     GOOGLE_DRIVE_FOLDER_ID: Optional[str] = os.environ.get("GOOGLE_DRIVE_FOLDER_ID")
     @property
     def POSTGRES_DSN(self) -> str:

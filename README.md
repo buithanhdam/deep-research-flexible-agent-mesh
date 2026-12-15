@@ -16,7 +16,7 @@
 - 🔄 **Multi-Round Orchestration**: Auto evaluate & continue
 - 🧠 **3-Layer Memory**: Working/Short-term/Long-term with caching
 - 💬 **Chainlit UI**: LLM-native chat interface with action buttons + step visibility
-- 📊 **Google Drive**: Upload/download with service account
+- 📊 **Google Drive**: Upload/download via OAuth2 (tài khoản Google cá nhân)
 - 🔍 **Web Search**: Tavily → Exa AI → Gemini Grounding → DuckDuckGo fallback chain
 - 🔎 **Gemini Native Tools**: Search Grounding (cited answers), URL Context (page extraction), Code Execution (sandbox Python)
 - 📄 **Document Generation**: MD/PDF/DOCX/Diagrams/Charts/Mindmaps
@@ -150,9 +150,10 @@ TTS_VOICE=en-US-AriaNeural    # edge-tts voice (vi-VN-HoaiMyNeural cho tiếng V
 # GitHub API — tăng rate limit (optional, 60→5000 req/h)
 GITHUB_TOKEN=ghp_xxx
 
-# Google Drive
+# Google Drive (OAuth2 — tài khoản Google cá nhân)
 GOOGLE_DRIVE_ENABLED=true
-GOOGLE_DRIVE_CREDENTIALS_JSON=credentials/service-account.json
+GOOGLE_DRIVE_OAUTH_CLIENT_JSON=credentials/client_secret.json
+GOOGLE_DRIVE_TOKEN_FILE=credentials/token.json
 GOOGLE_DRIVE_FOLDER_ID=your_folder_id
 
 # Memory
@@ -162,10 +163,18 @@ AUTO_CLEANUP_ENABLED=true
 CHAT_HISTORY_RETENTION_DAYS=30
 ```
 
-Set up Drive Credentials:
+Set up Drive Credentials (OAuth2):
 
-- Create `credentials/` folder
-- Put json file in this folder
+1. Google Cloud Console → enable **Google Drive API**
+2. **OAuth consent screen** → External → thêm email của bạn vào *Test users* (khuyến nghị publish sang **Production** để refresh token không hết hạn 7 ngày/lần)
+3. **Credentials** → Create OAuth Client ID → type **Desktop app** → tải `client_secret_*.json` vào `credentials/`
+4. Xác thực 1 lần duy nhất:
+
+```bash
+python scripts/setup_drive_oauth.py
+```
+
+Browser mở → login tài khoản Google chính → consent → refresh token cache vào `credentials/token.json`. Từ đó upload/download chạy headless (cron/CLI/UI) tự động. Token bị revoke/hết hạn → chạy lại script trên.
 
 ### Step 4: Initialize Database
 

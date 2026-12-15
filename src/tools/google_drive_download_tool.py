@@ -1,12 +1,12 @@
-"""Google Drive download tool."""
+"""Google Drive download tool (OAuth2)."""
 
 from typing import Dict, Any
-import json
 import os
 import tempfile
 from src.tools.base_tool import BaseTool, ToolResult
 from src.config import config
 from src.logger import get_logger
+from src.tools.google_drive_auth import get_drive_service, get_setup_hint
 
 logger = get_logger(__name__)
 
@@ -53,28 +53,17 @@ class GoogleDriveDownloadTool(BaseTool):
             )
         
         try:
-            from google.oauth2 import service_account
-            from googleapiclient.discovery import build
             from googleapiclient.http import MediaIoBaseDownload
             import io
-            
-            # Get credentials
-            if config.GOOGLE_DRIVE_CREDENTIALS:
-                creds_data = json.loads(config.GOOGLE_DRIVE_CREDENTIALS)
-                credentials = service_account.Credentials.from_service_account_info(
-                    creds_data,
-                    scopes=['https://www.googleapis.com/auth/drive.readonly']
+
+            # OAuth2 credentials (tài khoản Google cá nhân)
+            service = get_drive_service()
+            if service is None:
+                return ToolResult(
+                    success=False,
+                    error=f"Google Drive not authenticated. {get_setup_hint()}"
                 )
-            elif config.GOOGLE_DRIVE_CREDENTIALS_JSON:
-                credentials = service_account.Credentials.from_service_account_file(
-                    config.GOOGLE_DRIVE_CREDENTIALS_JSON,
-                    scopes=['https://www.googleapis.com/auth/drive.readonly']
-                )
-            else:
-                return ToolResult(success=False, error="No credentials configured")
-            
-            service = build('drive', 'v3', credentials=credentials)
-            
+
             # Get file metadata
             file_metadata = service.files().get(fileId=file_id, fields='name,mimeType,size').execute()
             filename = file_metadata['name']

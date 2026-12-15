@@ -29,7 +29,7 @@ File này dùng để **theo dõi tiến độ thực tế của project qua cá
 - Media: `youtube_search_tool` (Data API v3), `speech_to_text_tool` (faster-whisper + LLM summary), `text_to_speech_tool` (edge-tts), `ocr_tool` (RapidOCR → Gemini vision)
 - Visualization: `data_chart_tool` (matplotlib Agg), `comparison_table_tool`, `mindmap_generator_tool` (graphviz)
 - Documents: markdown, PDF (WeasyPrint), DOCX (pypandoc), diagram (Graphviz)
-- Cloud: Google Drive Upload/Download (service account)
+- Cloud: Google Drive Upload/Download (OAuth2 — tài khoản Google cá nhân, token cache `credentials/token.json`, setup 1 lần qua `scripts/setup_drive_oauth.py`)
 
 **Human-in-the-Loop Delivery Gate**
 - Research xong → `proposed_actions` (PDF / DOCX / Diagram / Upload Drive / giữ kết quả) → user confirm → `execute_confirmed_action()` resume workflow

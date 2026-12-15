@@ -1,10 +1,10 @@
-"""Google Drive upload tool."""
+"""Google Drive upload tool (OAuth2)."""
 
 from typing import Dict, Any
-import json
 from src.tools.base_tool import BaseTool, ToolResult
 from src.config import config
 from src.logger import get_logger
+from src.tools.google_drive_auth import get_drive_service, get_setup_hint
 
 logger = get_logger(__name__)
 
@@ -71,34 +71,17 @@ Input: file_path, filename (optional), folder_id (optional)"""
             )
         
         try:
-            from google.oauth2 import service_account
-            from googleapiclient.discovery import build
             from googleapiclient.http import MediaFileUpload
             import os
-            
-            # Get credentials
-            if config.GOOGLE_DRIVE_CREDENTIALS:
-                # Inline JSON
-                creds_data = json.loads(config.GOOGLE_DRIVE_CREDENTIALS)
-                credentials = service_account.Credentials.from_service_account_info(
-                    creds_data,
-                    scopes=['https://www.googleapis.com/auth/drive.file']
-                )
-            elif config.GOOGLE_DRIVE_CREDENTIALS_JSON:
-                # JSON file path
-                credentials = service_account.Credentials.from_service_account_file(
-                    config.GOOGLE_DRIVE_CREDENTIALS_JSON,
-                    scopes=['https://www.googleapis.com/auth/drive.file']
-                )
-            else:
+
+            # OAuth2 credentials (tài khoản Google cá nhân) — file upload về Drive của user
+            service = get_drive_service()
+            if service is None:
                 return ToolResult(
                     success=False,
-                    error="No Google Drive credentials configured"
+                    error=f"Google Drive not authenticated. {get_setup_hint()}"
                 )
-            
-            # Build Drive service
-            service = build('drive', 'v3', credentials=credentials)
-            
+
             # Determine filename
             if not filename:
                 filename = os.path.basename(file_path)
