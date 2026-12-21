@@ -18,6 +18,7 @@ from src.agents.base_agent import BaseAgent
 from src.constants import AGENT_RESEARCH
 from src.tools.base_tool import BaseTool
 from src.tools.news_search_tool import NewsSearchTool
+from src.tools.web_search_tool import WebSearchTool
 from src.tools.arxiv_papers_tool import ArxivSearchTool
 from src.tools.github_trending_tool import GitHubRepoTool
 from src.tools.hf_tool import HuggingFaceTool
@@ -26,6 +27,20 @@ from src.tools.google_drive_upload_tool import GoogleDriveUploadTool
 from src.logger import get_logger
 
 logger = get_logger(__name__)
+
+# Domain whitelist cho news AI/blog kỹ thuật (chất lượng cao, đăng tải đều đặn)
+AI_NEWS_DOMAINS = [
+    "techcrunch.com", "venturebeat.com", "the-decoder.com",
+    "hackernoon.com", "arstechnica.com", "wired.com", "techradar.com",
+    "blog.google", "openai.com", "anthropic.com", "huggingface.co/blog",
+]
+
+# Domain whitelist cho automation platforms + dev tools
+PLATFORM_NEWS_DOMAINS = [
+    "n8n.io", "n8n.io/blog", "langflow.org", "dify.ai",
+    "make.com", "zapier.com/blog", "larksuite.com", "github.blog",
+    "dev.to", "infoq.com", "thenewstack.io",
+]
 
 REPORT_PROMPT = """You are a senior technology research analyst. Synthesize the collected data below into a comprehensive, well-structured Markdown daily research report in English.
 
@@ -43,6 +58,12 @@ The report MUST follow this exact structure:
 
 ## 💻 Software Engineering & Development Tools
 (Summarize dev tooling, platforms, engineering trends from news + GitHub)
+
+## 🛠️ Automation Platforms & Developer Ecosystem
+(Releases, integrations, ecosystem updates for automation/agent platforms —
+n8n, Langflow, Dify, Make, Zapier, Lark and developer tooling — from the
+webnews and platforms data. Compare/position new features if multiple sources
+cover the same release. If the data is empty, write "No data collected today.")
 
 ## 📑 Research Papers & Technical Articles
 (List key arxiv papers with title, link, one-line summary)
@@ -66,7 +87,7 @@ Rules:
 """
 
 COLLECT_SOURCES = [
-    "news", "arxiv", "github", "huggingface", "youtube",
+    "news", "webnews", "platforms", "arxiv", "github", "huggingface", "youtube",
 ]
 
 
@@ -76,6 +97,7 @@ class DailyResearchAgent(BaseAgent):
     def __init__(self, tools: Optional[List[BaseTool]] = None):
         default_tools = [
             NewsSearchTool(),
+            WebSearchTool(),
             ArxivSearchTool(),
             GitHubRepoTool(),
             HuggingFaceTool(),
@@ -134,6 +156,43 @@ class DailyResearchAgent(BaseAgent):
             if tool:
                 res = tool.execute(query="AI OR artificial intelligence OR LLM OR machine learning", max_records=15, timespan="1day")
                 raw["news"] = res.result if res.success else {"error": res.error}
+
+        if "webnews" in sources:
+            tool = self._tool_by_name("web_search")
+            if tool:
+                webnews: Dict[str, Any] = {}
+                # General AI news — Tavily topic=news, lọc 24h qua
+                res = tool.execute(
+                    query="AI OR LLM OR generative AI OR machine learning major announcement release",
+                    max_results=10, topic="news", days=1,
+                )
+                webnews["general"] = res.result if res.success else {"error": res.error}
+                # Curated AI blogs — domain whitelist, độ phủ 48h
+                res = tool.execute(
+                    query="AI LLM agents model release update",
+                    max_results=10, topic="news", days=2,
+                    include_domains=AI_NEWS_DOMAINS,
+                )
+                webnews["curated_blogs"] = res.result if res.success else {"error": res.error}
+                raw["webnews"] = webnews
+
+        if "platforms" in sources:
+            tool = self._tool_by_name("web_search")
+            if tool:
+                platforms: Dict[str, Any] = {}
+                # Automation/agent platforms: n8n, Langflow, Dify, Make, Zapier, Lark...
+                res = tool.execute(
+                    query="n8n OR langflow OR dify OR make.com OR zapier OR lark release OR update OR integration",
+                    max_results=10, topic="news", days=7,
+                )
+                platforms["news"] = res.result if res.success else {"error": res.error}
+                res = tool.execute(
+                    query="automation platform workflow agent builder release",
+                    max_results=8, topic="news", days=7,
+                    include_domains=PLATFORM_NEWS_DOMAINS,
+                )
+                platforms["curated_blogs"] = res.result if res.success else {"error": res.error}
+                raw["platforms"] = platforms
 
         if "arxiv" in sources:
             tool = self._tool_by_name("arxiv_search")

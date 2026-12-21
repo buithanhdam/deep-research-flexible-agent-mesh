@@ -36,6 +36,9 @@ DEFAULT_SEARCH_QUERIES = [
     "topic:mcp",
     "topic:langchain",
     "topic:workflow-automation",
+    "topic:n8n",
+    "topic:langflow",
+    "topic:dify",
     "topic:ai-agent",
     "language:python topic:openai",
 ]

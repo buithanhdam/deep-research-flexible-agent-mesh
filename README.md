@@ -21,7 +21,7 @@
 - 🔎 **Gemini Native Tools**: Search Grounding (cited answers), URL Context (page extraction), Code Execution (sandbox Python)
 - 📄 **Document Generation**: MD/PDF/DOCX/Diagrams/Charts/Mindmaps
 - 🎬 **Media Tools**: YouTube Data API v3, Whisper STT (auto LLM summary), edge-tts TTS, RapidOCR + Gemini vision fallback
-- 📅 **Daily Research Pipeline**: `/daily-research` (UI) hoặc `--daily-research` (CLI/cron) — news/arxiv/github/HF/youtube → report → Drive
+- 📅 **Daily Research Pipeline**: `/daily-research` (UI) hoặc `--daily-research` (CLI/cron) — news/webnews/platforms (n8n, Langflow, Dify, Lark...)/arxiv/github/HF/youtube → report → Drive
 - 💾 **PostgreSQL Persistence**: Full workflow & chat history in schema `bingx_agent_mesh` (no extra tables)
 
 ---
@@ -464,7 +464,7 @@ Không cấu hình `GEMINI_API_KEY`? Hệ thống tự bỏ qua tất cả Gemin
 | **Research** | Information gathering | WebSearch, WebScrape, FileExtract, Arxiv, HuggingFace, GitHub, Wikipedia, News, StackOverflow, YouTubeTranscript, YouTubeSearch, CodeSnippet, SpeechToText, OCR (14) |
 | **Data** | Data processing + visualization | Json, FileExtract, DriveDownload, DataChart, ComparisonTable, Mindmap, GeminiCodeExecution (7) |
 | **Architect** | Document generation + audio | Markdown, PDF, DOCX, Diagram, DriveUpload, TextToSpeech (6) |
-| **DailyResearch** | Daily pipeline: collect → report → Drive | News, Arxiv, GitHub, HuggingFace, YouTubeSearch, DriveUpload (6) |
+| **DailyResearch** | Daily pipeline: collect → report → Drive | News, WebSearch, Arxiv, GitHub, HuggingFace, YouTubeSearch, DriveUpload (7) |
 
 ---
 

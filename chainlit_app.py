@@ -62,7 +62,7 @@ async def on_chat_start():
             "- **Deep research**: nghiên cứu sâu → đề xuất deliverables để bạn chọn\n\n"
             "Gõ yêu cầu của bạn bên dưới 👇\n\n"
             "💡 *Lệnh đặc biệt:* `/daily-research` — chạy pipeline nghiên cứu hằng ngày "
-            "(thu thập tin tức/arxiv/github/HF → sinh báo cáo → upload Google Drive)"
+            "(news/webnews/platforms n8n-langflow-dify/arxiv/github/HF → sinh báo cáo → upload Google Drive)"
         ),
         author="assistant",
     ).send()
@@ -128,7 +128,7 @@ async def on_message(message: cl.Message):
     # ── Chat command: /daily-research ─────────────
     if user_text.strip() == "/daily-research":
         async with cl.Step(name="Daily Research Pipeline", type="run") as step:
-            step.input = "sources: news, arxiv, github, huggingface, youtube"
+            step.input = "sources: news, webnews, platforms, arxiv, github, huggingface, youtube"
             try:
                 from src.agents.daily_research_agent import DailyResearchAgent
 

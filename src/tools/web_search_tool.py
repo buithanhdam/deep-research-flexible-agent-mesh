@@ -53,24 +53,54 @@ Returns: List of search results with title, url, content snippet."""
                     "type": "integer",
                     "description": "Maximum number of results to return (default: 5)",
                     "default": 5
+                },
+                "topic": {
+                    "type": "string",
+                    "description": "'news' for time-filtered news search (Tavily only). Omit for general web.",
+                },
+                "days": {
+                    "type": "integer",
+                    "description": "Lookback days — chỉ áp dụng khi topic='news' (Tavily only)",
+                },
+                "include_domains": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Restrict results to these domains (e.g. ['techcrunch.com'])",
                 }
             },
             "required": ["query"]
         }
     
-    def execute(self, query: str, max_results: int = 5, **kwargs) -> ToolResult:
+    def execute(
+        self,
+        query: str,
+        max_results: int = 5,
+        topic: str = None,
+        days: int = None,
+        include_domains: list = None,
+        search_depth: str = "basic",
+        **kwargs
+    ) -> ToolResult:
         """Execute web search with fallback chain: Tavily → Exa → Gemini → DuckDuckGo.
         
         Args:
             query: Search query
             max_results: Maximum results
+            topic: 'news' — time-filtered news search (chỉ Tavily hỗ trợ)
+            days: Lookback days, áp dụng khi topic='news' (chỉ Tavily)
+            include_domains: Domain whitelist (override constructor target_domains)
+            search_depth: 'basic' | 'advanced' (Tavily)
         
         Returns:
             ToolResult with search results
         """
         # 1. Try Tavily first (raw snippets)
         if config.TAVILY_API_KEY:
-            result = self._search_tavily(query, max_results)
+            result = self._search_tavily(
+                query, max_results,
+                topic=topic, days=days,
+                include_domains=include_domains, search_depth=search_depth,
+            )
             if result.success:
                 return result
             logger.warning("tavily_failed_trying_exa", error=result.error)
@@ -191,30 +221,37 @@ Returns: List of search results with title, url, content snippet."""
             logger.error("gemini_search_failed", error=str(e))
             return ToolResult(success=False, error=str(e))
     
-    def _search_tavily(self, query: str, max_results: int) -> ToolResult:
-        """Search using Tavily API."""
+    def _search_tavily(
+        self,
+        query: str,
+        max_results: int,
+        topic: str = None,
+        days: int = None,
+        include_domains: list = None,
+        search_depth: str = "basic",
+    ) -> ToolResult:
+        """Search using Tavily API (hỗ trợ topic=news + days + domain filter)."""
         try:
-            search_params = {
-                "api_key": config.TAVILY_API_KEY,
+            payload = {
                 "query": query,
                 "max_results": max_results,
                 "include_answer": True,
-                "include_raw_content": False
+                "include_raw_content": False,
+                "search_depth": search_depth,
             }
-            
-            # Add domain filter if configured
-            if self.target_domains:
-                search_params["include_domains"] = self.target_domains
-            
+
+            domains = include_domains or self.target_domains
+            if domains:
+                payload["include_domains"] = domains
+
+            if topic:
+                payload["topic"] = topic
+            if topic == "news" and days:
+                payload["days"] = days
+
             response = requests.post(
                 "https://api.tavily.com/search",
-                json={
-                    "query": query,
-                    "max_results": max_results,
-                    "include_answer": True,
-                    "include_raw_content": False,
-                    **({"include_domains": self.target_domains} if self.target_domains else {})
-                },
+                json=payload,
                 headers={
                     "Content-Type": "application/json",
                     "Authorization": f"Bearer {config.TAVILY_API_KEY}"

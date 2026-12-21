@@ -15,7 +15,7 @@ File này dùng để **theo dõi tiến độ thực tế của project qua cá
 **Core — 7 Agents**
 - `src/agents/precheck_agent.py` — classify chat/task, trả `task_tier` (chat / quick_research / deep_research / multi_domain) + `delivery_intent` (none / document / diagram / notify / upload)
 - `src/agents/orchestrator_agent.py` — multi-round execution, evaluate & continue (max rounds qua `AGENT_LOOP_MAX_ROUNDS`)
-- `src/agents/research_agent.py` (14 tools), `src/agents/data_agent.py` (7 tools), `src/agents/architect_agent.py` (6 tools), `src/agents/daily_research_agent.py` (6 tools), `src/agents/notification_agent.py` (format message, chưa có channel thật)
+- `src/agents/research_agent.py` (14 tools), `src/agents/data_agent.py` (7 tools), `src/agents/architect_agent.py` (6 tools), `src/agents/daily_research_agent.py` (7 tools — news GDELT, webnews qua Tavily topic=news + domain whitelist, platforms n8n/Langflow/Dify/Lark/Make/Zapier, arxiv, github, huggingface, youtube), `src/agents/notification_agent.py` (format message, chưa có channel thật)
 - `src/agents/sub_agents/` — đang rỗng, chờ agent-as-tool pattern
 
 **Multi-Provider LLM Layer (`src/llm/`)**
