@@ -138,10 +138,12 @@ class DailyResearchAgent(BaseAgent):
         if "arxiv" in sources:
             tool = self._tool_by_name("arxiv_search")
             if tool:
+                # days=7: arXiv có gap công bố cuối tuần (2-3 ngày không có bài mới),
+                # window ngắn sẽ trả 0 kết quả hợp lệ. Sort desc nên vẫn ưu tiên bài mới nhất.
                 res = tool.execute(
                     keyword="AI OR LLM OR agent OR machine learning",
                     categories="cs.AI,cs.CL,cs.LG,cs.CV,cs.SE",
-                    days=2,
+                    days=7,
                     limit=10,
                 )
                 raw["arxiv"] = res.result if res.success else {"error": res.error}
@@ -241,7 +243,9 @@ class DailyResearchAgent(BaseAgent):
                 upload_res = self._upload(report_md, report_date)
                 result["upload"] = upload_res
                 if upload_res.get("success"):
-                    result["report_url"] = upload_res["file"].get("link") or upload_res["file"].get("url")
+                    file = upload_res.get("file") or {}
+                    # GoogleDriveUploadTool trả 'view_link'/'download_link'
+                    result["report_url"] = file.get("view_link") or file.get("download_link")
 
             result["success"] = True
         except Exception as e:

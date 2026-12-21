@@ -5,6 +5,7 @@ article search API covering worldwide news — no key required.
 """
 
 import json
+import time
 import urllib.request
 import urllib.parse
 from typing import Dict, Any, List, Optional
@@ -15,6 +16,25 @@ logger = get_logger(__name__)
 
 HEADERS = {"User-Agent": "research-bot/1.0 (multi-agent-system)"}
 GDELT_API = "https://api.gdeltproject.org/api/v2/doc/doc"
+
+
+def _fetch_json(url: str, timeout: int = 20, retries: int = 3, backoff: int = 5) -> bytes:
+    """GET with retry — GDELT rate limits aggressively (HTTP 429 nếu gọi dồn dập)."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as e:
+            last_exc = e
+            code = getattr(e, "code", None)
+            retriable = code == 429 or isinstance(e, urllib.error.URLError)
+            logger.warning("news_fetch_retry", attempt=attempt, status=code, error=str(e))
+            if not retriable or attempt == retries:
+                raise
+            time.sleep(backoff * attempt)
+    raise last_exc
 
 
 class NewsSearchTool(BaseTool):
@@ -79,9 +99,7 @@ class NewsSearchTool(BaseTool):
 
             url = f"{GDELT_API}?{urllib.parse.urlencode(params)}"
 
-            req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = resp.read()
+            raw = _fetch_json(url)
 
             data = json.loads(raw)
             articles = data.get("articles", [])

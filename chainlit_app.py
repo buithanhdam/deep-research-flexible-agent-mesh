@@ -28,6 +28,7 @@ if _PROJECT_ROOT not in sys.path:
 import chainlit as cl
 
 from agent_flow import process_message, execute_confirmed_action
+from src.logger import get_logger
 from ui.components import (
     render_chat_response,
     render_research_findings,
@@ -38,6 +39,8 @@ from ui.components import (
     render_delivery_result,
     render_image_if_exists,
 )
+
+logger = get_logger("chainlit_app")
 
 
 # ─────────────────────────────────────────────
@@ -125,7 +128,7 @@ async def on_message(message: cl.Message):
     # ── Chat command: /daily-research ─────────────
     if user_text.strip() == "/daily-research":
         async with cl.Step(name="Daily Research Pipeline", type="run") as step:
-            step.input = "sources: news, arxiv, github, huggingface"
+            step.input = "sources: news, arxiv, github, huggingface, youtube"
             try:
                 from src.agents.daily_research_agent import DailyResearchAgent
 
@@ -136,12 +139,51 @@ async def on_message(message: cl.Message):
             step.output = "success" if result.get("success") else "error"
 
         if result.get("success"):
+            report_md = result.get("report", "")
+
+            # Lưu bản .md cục bộ (output/) — luôn có file kể cả khi UI/Drive lỗi
+            local_path = None
+            try:
+                os.makedirs("output", exist_ok=True)
+                local_path = os.path.join("output", f"daily-research-report-{result.get('date', 'today')}.md")
+                with open(local_path, "w", encoding="utf-8") as f:
+                    f.write(report_md)
+                logger.info("ui_report_local_saved", path=local_path)
+            except Exception as save_err:
+                logger.warning("ui_report_local_save_failed", error=str(save_err))
+
             content = "✅ **Daily research report generated.**\n\n"
             if result.get("report_url"):
                 content += f"📄 [View on Google Drive]({result['report_url']})\n\n"
-            content += "---\n\n" + result.get("report", "")
-            await cl.Message(content=content, author="assistant").send()
+            content += "---\n\n" + report_md
+
+            # Đính kèm file .md để user đọc trực tiếp trong chat
+            elements = []
+            if local_path:
+                try:
+                    elements.append(cl.File(
+                        name=os.path.basename(local_path),
+                        path=local_path,
+                        mime="text/markdown",
+                    ))
+                except Exception as file_err:
+                    logger.warning("ui_file_element_failed", error=str(file_err))
+
+            try:
+                await cl.Message(content=content, author="assistant", elements=elements).send()
+                logger.info("ui_report_message_sent", has_file=bool(elements), report_len=len(report_md))
+            except Exception as send_err:
+                logger.error("ui_report_message_send_failed", error=str(send_err))
+                preview = report_md[:4000] if report_md else "(empty report)"
+                await cl.Message(
+                    content=(
+                        f"⚠️ Report rendered with error ({send_err}). Plain preview:\n\n"
+                        f"```markdown\n{preview}\n```"
+                    ),
+                    author="assistant",
+                ).send()
         else:
+            logger.error("ui_pipeline_failed", error=result.get("error"))
             await cl.Message(
                 content=f"⚠️ Daily research pipeline failed: {result.get('error', 'unknown error')}",
                 author="assistant",

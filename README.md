@@ -337,7 +337,7 @@ Precheck Agent phân loại mỗi message theo 4 tier:
 
 | Tool | Source | API Key |
 |------|--------|---------|
-| `arxiv_search` | arXiv RSS | Không cần |
+| `arxiv_search` | arXiv API (official) | Không cần |
 | `huggingface_search` | HuggingFace Hub API | Không cần |
 | `github_search` | GitHub Search API | Optional `GITHUB_TOKEN` |
 | `wikipedia_search` | MediaWiki REST API | Không cần |

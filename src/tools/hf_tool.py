@@ -21,11 +21,19 @@ logger = get_logger(__name__)
 HEADERS = {"User-Agent": "Mozilla/5.0 (research-bot/1.0)"}
 BASE = "https://huggingface.co/api"
 
+# Hub API dùng 'trendingScore' — giá trị 'trending' trả HTTP 400
+_API_SORT = {
+    "trending": "trendingScore",
+    "likes": "likes",
+    "downloads": "downloads",
+    "createdAt": "createdAt",
+}
+
 
 def _fetch_models(limit: int, sort: str) -> List[Dict[str, Any]]:
     """Fetch trending/recent models from HuggingFace Hub (internal helper)."""
     params = urllib.parse.urlencode({
-        "sort": sort,
+        "sort": _API_SORT.get(sort, sort),
         "direction": -1,
         "limit": limit,
         "full": "false",
@@ -54,7 +62,7 @@ def _fetch_models(limit: int, sort: str) -> List[Dict[str, Any]]:
 def _fetch_spaces(limit: int, sort: str) -> List[Dict[str, Any]]:
     """Fetch trending/recent Spaces from HuggingFace Hub (internal helper)."""
     params = urllib.parse.urlencode({
-        "sort": sort,
+        "sort": _API_SORT.get(sort, sort),
         "direction": -1,
         "limit": limit,
         "full": "false",
