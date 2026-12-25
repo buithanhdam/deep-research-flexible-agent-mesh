@@ -242,6 +242,18 @@ Returns: List of search results with title, url, content snippet."""
 
             domains = include_domains or self.target_domains
             if domains:
+                # Tavily include_domains chỉ nhận bare domain — path pattern
+                # (vd 'huggingface.co/blog') bị từ chối với topic='news' (HTTP 400)
+                clean_domains = []
+                for d in domains:
+                    host = str(d).split("//", 1)[-1].split("/", 1)[0].strip()
+                    if host and host not in clean_domains:
+                        clean_domains.append(host)
+                if clean_domains != list(domains):
+                    logger.warning("tavily_domains_sanitized", original=list(domains), cleaned=clean_domains)
+                domains = clean_domains
+
+            if domains:
                 payload["include_domains"] = domains
 
             if topic:
@@ -258,6 +270,21 @@ Returns: List of search results with title, url, content snippet."""
                 },
                 timeout=30
             )
+
+            if response.status_code == 400 and payload.get("include_domains"):
+                # Fallback: Tavily từ chối combo domain filter → thử lại không filter
+                logger.warning("tavily_400_retry_without_domains")
+                payload.pop("include_domains", None)
+                response = requests.post(
+                    "https://api.tavily.com/search",
+                    json=payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {config.TAVILY_API_KEY}"
+                    },
+                    timeout=30
+                )
+
             response.raise_for_status()
             
             data = response.json()

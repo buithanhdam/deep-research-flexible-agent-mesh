@@ -225,3 +225,5 @@ output/
 ref-task2/
 .files
 .vscode
+.last_cleanup
+.kilo

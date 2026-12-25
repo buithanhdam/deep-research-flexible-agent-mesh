@@ -29,16 +29,17 @@ from src.logger import get_logger
 logger = get_logger(__name__)
 
 # Domain whitelist cho news AI/blog kỹ thuật (chất lượng cao, đăng tải đều đặn)
+# Lưu ý: chỉ bare domain — Tavily từ chối path pattern với topic=news (HTTP 400)
 AI_NEWS_DOMAINS = [
     "techcrunch.com", "venturebeat.com", "the-decoder.com",
     "hackernoon.com", "arstechnica.com", "wired.com", "techradar.com",
-    "blog.google", "openai.com", "anthropic.com", "huggingface.co/blog",
+    "blog.google", "openai.com", "anthropic.com", "huggingface.co",
 ]
 
 # Domain whitelist cho automation platforms + dev tools
 PLATFORM_NEWS_DOMAINS = [
-    "n8n.io", "n8n.io/blog", "langflow.org", "dify.ai",
-    "make.com", "zapier.com/blog", "larksuite.com", "github.blog",
+    "n8n.io", "langflow.org", "dify.ai",
+    "make.com", "zapier.com", "larksuite.com", "github.blog",
     "dev.to", "infoq.com", "thenewstack.io",
 ]
 
